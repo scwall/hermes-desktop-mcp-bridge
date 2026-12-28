@@ -11,7 +11,7 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
       import React from 'react'; import {createRoot} from 'react-dom/client';
-      import plugin from './mcp-local/desktop/plugin.js';
+      import plugin from './desktop-mcp-bridge/desktop/plugin.js';
       import {flushSync} from 'react-dom';
       window.handlers={};
       const mount=(tag,render)=>flushSync(()=>createRoot(document.querySelector(tag)).render(React.createElement(render)));
@@ -66,9 +66,9 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
           calls.push([route.connectionId,route.profile,method,params]);
           if(method==='mcp.servers.status') return {servers:[{name:'playwriter',transport:'stdio',status:'connected',tools:3,args:['private']},
             {name:'hidden',transport:'http',status:'connected',tools:3}]};
-          if(method==='plugin.mcp-local.tools') return {status:'ok',tools:['session_list','reset','execute'].map(name=>({...tool(name,name+' does.'),schema_id:window.ids[name]}))};
+          if(method==='plugin.desktop-mcp-bridge.tools') return {status:'ok',tools:['session_list','reset','execute'].map(name=>({...tool(name,name+' does.'),schema_id:window.ids[name]}))};
           if(method==='mcp.servers.test') return {tools:[{name:'session_list',annotations:{readOnlyHint:true}},{name:'execute',annotations:{readOnlyHint:false}}]};
-          if(method==='plugin.mcp-local.call') return {status:'running',ticket:'t'+calls.length};
+          if(method==='plugin.desktop-mcp-bridge.call') return {status:'running',ticket:'t'+calls.length};
           if(mode==='error') throw Error('private-error');
           if(mode==='slow') await new Promise(resolve=>{window.release=resolve});
           return {status:'done',text:'local-ok',truncated:false};
@@ -80,7 +80,7 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
   const asker=page=>(name,payload,extra)=>page.evaluate(([n,p,e])=>window.ask(n,p,e),[name,payload,extra]);
   const page=await open({});
   const ask=asker(page), main=page.locator('main'), settings=page.locator('#settings');
-  const localCalls=()=>page.evaluate(()=>calls.filter(call=>call[2]==='plugin.mcp-local.call'));
+  const localCalls=()=>page.evaluate(()=>calls.filter(call=>call[2]==='plugin.desktop-mcp-bridge.call'));
   const call=(changes,extra)=>ask('call',{server:'playwriter',tool:'session_list',schema_id:ID.session_list,arguments:{a:1},...changes},extra);
 
   // Nothing is reachable before the user chooses, and the chat shows no panel: the agent gets an immediate answer.
@@ -92,7 +92,7 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
 
   // Settings ▸ Plugins ▸ MCP locaux: remote agents only, the one on screen first, this computer's default profile.
   await page.evaluate(()=>{window.palette.run()});
-  assert.deepEqual(await page.evaluate(()=>went),['/settings?tab=plugins&plugin=mcp-local&ppage=settings']);
+  assert.deepEqual(await page.evaluate(()=>went),['/settings?tab=plugins&plugin=desktop-mcp-bridge&ppage=settings']);
   await page.evaluate(()=>{window.openSettings()});
   const dev=settings.getByRole('row',{name:'dev'}), ops=settings.getByRole('row',{name:'ops'});
   await dev.getByText('No access to this computer').waitFor();
@@ -122,7 +122,7 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
   assert.deepEqual(await ask('tools',{server:'hidden'}),{status:'refused',reason:'not_granted'});
 
   assert.deepEqual(await call(),{status:'done',text:'local-ok',truncated:false});
-  assert.deepEqual(await localCalls(),[['pc','default','plugin.mcp-local.call',{server:'playwriter',tool:'session_list',schema_id:ID.session_list,arguments:{a:1}}]]);
+  assert.deepEqual(await localCalls(),[['pc','default','plugin.desktop-mcp-bridge.call',{server:'playwriter',tool:'session_list',schema_id:ID.session_list,arguments:{a:1}}]]);
   for(const [changes,extra,reason] of [[{tool:'execute',schema_id:ID.execute},{},'not_granted'],[{schema_id:ID.reset},{},'schema_changed'],
       [{arguments:[1]},{},'arguments'],[{},{windowServesProfile:false},'other_profile'],[{version:2},{},'version']]) {
     assert.deepEqual(await call(changes,extra),{status:'refused',reason});

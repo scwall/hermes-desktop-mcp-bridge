@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Laboratory: the installed Hermes Desktop in a disposable, loopback-only Linux namespace, with the
-# mcp-local plugin (both halves in one profile) and a stdio MCP server. No model, no network, no real profile.
+# desktop-mcp-bridge plugin (both halves in one profile) and a stdio MCP server. No model, no network, no real profile.
 set -euo pipefail
 umask 077
 : "${PLAYWRIGHT_CORE:?}" "${HERMES_PYTHON:?}"
@@ -13,17 +13,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 awk '/MemAvailable:/ {exit ($2 < 3 * 1024 * 1024)}' /proc/meminfo  # leave the shared machine alone when short
 cd "$work"
-mkdir -p home/.hermes/{plugins/mcp-local,desktop-plugins/mcp-local} tmp runtime
+mkdir -p home/.hermes/{plugins/desktop-mcp-bridge,desktop-plugins/desktop-mcp-bridge} tmp runtime
 node -e 'require(require.resolve("esbuild", {paths: [process.argv[1]]})).buildSync({
   entryPoints: [process.argv[2]], bundle: true, format: "esm", external: ["react", "@hermes/plugin-sdk"],
-  outfile: "home/.hermes/desktop-plugins/mcp-local/plugin.js"})' "$root/apps/desktop" "$repo/tests/lab-entry.mjs"
-cp "$repo/mcp-local/plugin.yaml" home/.hermes/plugins/mcp-local/
-cp "$repo/mcp-local/__init__.py" home/.hermes/plugins/mcp-local/backend.py
-cp "$repo/tests/lab_backend.py" home/.hermes/plugins/mcp-local/__init__.py
+  outfile: "home/.hermes/desktop-plugins/desktop-mcp-bridge/plugin.js"})' "$root/apps/desktop" "$repo/tests/lab-entry.mjs"
+cp "$repo/desktop-mcp-bridge/plugin.yaml" home/.hermes/plugins/desktop-mcp-bridge/
+cp "$repo/desktop-mcp-bridge/__init__.py" home/.hermes/plugins/desktop-mcp-bridge/backend.py
+cp "$repo/tests/lab_backend.py" home/.hermes/plugins/desktop-mcp-bridge/__init__.py
 cp "$repo/tests/notes_server.py" home/
 cat > home/.hermes/config.yaml <<YAML
 plugins:
-  enabled: [mcp-local]
+  enabled: [desktop-mcp-bridge]
 mcp_servers:
   notes:
     command: $HERMES_PYTHON
@@ -57,7 +57,7 @@ app=$!
 trap 'kill "$app" 2>/dev/null || true' EXIT
 node "$PROBE_REPO/tests/electron.cjs" || {
   tail -n 12 ../boot.log x.log 2>/dev/null | cut -c1-300
-  grep -i -E "mcp-local|mcp_servers|notes|Traceback|Error" .hermes/logs/*.log 2>/dev/null | tail -15 | cut -c1-300
+  grep -i -E "desktop-mcp-bridge|mcp_servers|notes|Traceback|Error" .hermes/logs/*.log 2>/dev/null | tail -15 | cut -c1-300
   exit 1
 }
 ISOLATED
@@ -65,4 +65,4 @@ if [[ ! -f home/assertions.passed || $(< home/assertions.passed) != ok ]]; then
   printf 'Electron exited without confirmed assertions\n' >&2
   exit 1
 fi
-echo "mcp-local laboratory: every step passed. Screenshots: $shots"
+echo "desktop-mcp-bridge laboratory: every step passed. Screenshots: $shots"

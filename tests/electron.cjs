@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
  if(pages.length!==1)throw Error('expected exactly one window');
  const page=pages[0];
  const step=text=>console.log('ok —',text);
- page.on('console',message=>{if(message.text().includes('mcp-local'))console.log('fenêtre:',message.text().slice(0,300))});
+ page.on('console',message=>{if(message.text().includes('desktop-mcp-bridge'))console.log('fenêtre:',message.text().slice(0,300))});
  try {
   // A first-run profile usually opens on onboarding; when it does not, the chat is already there.
   const skip=page.getByText(/^(Skip setup|I'll choose a provider later)$/);  // wording differs between app builds
@@ -43,10 +43,10 @@ const assert=require('node:assert/strict');
     const local=(await host.connections()).find(item=>item.kind==='local');
     const route=(await host.profileRoutes(local.id)).find(item=>item.mode==='local');
     window.agent=async(tool,args={})=>{
-      const {ticket}=await host.requestProfile(route,'plugin.mcp-local.lab',{tool,arguments:args,session:window.labSession},10000);
+      const {ticket}=await host.requestProfile(route,'plugin.desktop-mcp-bridge.lab',{tool,arguments:args,session:window.labSession},10000);
       for(;;){
         await new Promise(resolve=>setTimeout(resolve,250));
-        const result=await host.requestProfile(route,'plugin.mcp-local.lab_result',{ticket},10000);
+        const result=await host.requestProfile(route,'plugin.desktop-mcp-bridge.lab_result',{ticket},10000);
         if(result.status!=='running')return result;
       }
     };
@@ -67,7 +67,7 @@ const assert=require('node:assert/strict');
   const panel=page.getByRole('region',{name:'Local MCP'}).first();
   const give=async()=>{
     const chat=page.url();
-    await page.evaluate(()=>window.__mcpLocalLab.navigate('/settings?tab=plugins&plugin=mcp-local&ppage=settings'));
+    await page.evaluate(()=>window.__mcpLocalLab.navigate('/settings?tab=plugins&plugin=desktop-mcp-bridge&ppage=settings'));
     await panel.getByRole('button',{name:'Details'}).first().click({timeout:20000});
     await panel.getByRole('checkbox',{name:'default : notes read_note'}).check({timeout:4000});
     await panel.getByText('notes: 1 of 2 tools').waitFor({timeout:4000});

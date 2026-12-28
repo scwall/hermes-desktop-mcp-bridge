@@ -60,7 +60,7 @@ class ConversationTest(unittest.TestCase):
         unknown = {'status': 'unknown', 'replay': 'forbidden'}
         for value in [PluginClientRequestError('gone', 'unanswered'), PluginClientRequestError('threw'),
                       dict(status='unknown'), dict(status='done', text=3), None]:
-            with self.assertLogs('mcp-local', 'INFO') as logs:
+            with self.assertLogs('desktop-mcp-bridge', 'INFO') as logs:
                 self.assertEqual(self.reply('desktop_mcp_call', value, self.call), unknown)
             self.assertEqual(self.ctx.request_client.call_count, 1)
             for secret in ('turn', 'read', 'private-argument'):

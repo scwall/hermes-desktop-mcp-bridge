@@ -21,6 +21,16 @@ My agents live on a NAS. My MCP servers (my browser through Playwriter, my IDE, 
 
 The screenshots come from the test laboratory (a test server named `notes` with two tools). The interface follows the language of Hermes Desktop: English is the reference, French is included.
 
+## What it can do, plainly
+
+- It runs MCP tools on your computer on behalf of an agent that runs on another machine. A ticked tool is called without a confirmation on each call, including tools that modify things.
+- The result of each call (text, 64,000 characters at most) is sent to that agent and stays in the conversation history, so it also reaches the model provider of that agent.
+- It opens no port and starts no service. Requests travel over the connection Hermes Desktop already has. Nothing is served while no window shows that agent.
+- It stores your choices in Hermes Desktop's local storage, on your computer only. It reads no credential, sends no telemetry and downloads nothing.
+- Nothing is given by default: an agent has no tool until you switch one on, and a tool added to a server later is not given automatically.
+
+Tested on Linux, between two Linux machines, with Hermes 1.1.2. Windows and macOS are untested.
+
 ## What the agent sees
 
 Three tools, in the `desktop_mcp` toolset:
@@ -55,32 +65,32 @@ A call whose answer is lost is reported as `unknown`: it may have run. It is nev
 
 ## Installation
 
-The plugin is the `mcp-local/` folder of this repository: `__init__.py` for the agent and for the computer, `desktop/plugin.js` for the window. The tests are not part of the installed package.
+The plugin is the `desktop-mcp-bridge/` folder of this repository: `__init__.py` for the agent and for the computer, `desktop/plugin.js` for the window. The tests are not part of the installed package.
 
 On the machine where the agent runs, in every profile that should be able to ask:
 
 ```sh
-hermes -p <profile> plugins install scwall/hermes-mcp-local/mcp-local --enable
+hermes -p <profile> plugins install scwall/hermes-desktop-mcp-bridge/desktop-mcp-bridge --enable
 ```
 
 On your computer, in the local profile whose MCP servers you share:
 
 ```sh
-hermes plugins install scwall/hermes-mcp-local/mcp-local --enable
+hermes plugins install scwall/hermes-desktop-mcp-bridge/desktop-mcp-bridge --enable
 ```
 
 Then, in Hermes Desktop on your computer, Ctrl+K ▸ “Reload desktop plugins” and enable “Local MCP” in the plugins. If the entry does not show up, copy the window half by hand:
 
 ```sh
-mkdir -p ~/.hermes/desktop-plugins/mcp-local
-cp ~/.hermes/plugins/mcp-local/desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+mkdir -p ~/.hermes/desktop-plugins/desktop-mcp-bridge
+cp ~/.hermes/plugins/desktop-mcp-bridge/desktop/plugin.js ~/.hermes/desktop-plugins/desktop-mcp-bridge/plugin.js
 ```
 
 The agent's tools only appear in a new conversation.
 
 ## Uninstall
 
-`hermes -p <profile> plugins remove mcp-local` on each machine, and delete `~/.hermes/desktop-plugins/mcp-local/` on your computer. The saved choices stay in Hermes Desktop's local storage (key `hermes.plugin.mcp-local.grants`); turning the switches off before uninstalling erases them.
+`hermes -p <profile> plugins remove desktop-mcp-bridge` on each machine, and delete `~/.hermes/desktop-plugins/desktop-mcp-bridge/` on your computer. The saved choices stay in Hermes Desktop's local storage (key `hermes.plugin.desktop-mcp-bridge.grants`); turning the switches off before uninstalling erases them.
 
 ## Tests
 

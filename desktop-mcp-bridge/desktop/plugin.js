@@ -3,7 +3,7 @@
 import { host, Badge, Button, Checkbox, COMPOSER_AREAS, ListRow, PALETTE_AREA, Switch, usePluginI18n } from '@hermes/plugin-sdk';
 import { createElement as element, useEffect, useLayoutEffect, useState } from 'react';
 
-const ID = 'mcp-local';
+const ID = 'desktop-mcp-bridge';
 const STATES = new Set(['connected', 'disabled', 'connecting', 'failed', 'lazy', 'configured']);
 const HINTS = new Map([[true, 'readOnly'], [false, 'modifies'], [null, null]]);  // what the server says of a tool -> text key
 // English is the reference; a language without a key falls back to it.
@@ -15,7 +15,7 @@ const TEXT = {
       'only some. Changes are saved at once, on this computer.',
     thisComputer: 'this computer',
     loading: 'Reading the agents and the MCP servers of this computer…',
-    localError: 'Could not read the MCP servers of this computer. Is the “mcp-local” plugin enabled in its default profile?',
+    localError: 'Could not read the MCP servers of this computer. Is the “desktop-mcp-bridge” plugin enabled in its default profile?',
     noServers: 'This computer has no local (stdio) MCP server to share.',
     noAgents: 'No agent from another machine is connected to this computer.',
     noAccess: 'No access to this computer',
@@ -37,7 +37,7 @@ const TEXT = {
       'de n’en donner qu’une partie. C’est enregistré tout de suite, sur ce poste.',
     thisComputer: 'ce poste',
     loading: 'Lecture des agents et des MCP de ce poste…',
-    localError: 'Lecture des MCP de ce poste impossible. Le plugin « mcp-local » est-il activé dans le profil par défaut de ce poste ?',
+    localError: 'Lecture des MCP de ce poste impossible. Le plugin « desktop-mcp-bridge » est-il activé dans le profil par défaut de ce poste ?',
     noServers: 'Ce poste n’a aucun serveur MCP local (stdio) à partager.',
     noAgents: 'Aucun agent d’une autre machine n’est connecté à ce poste.',
     noAccess: 'Aucun accès à ce poste',
@@ -72,7 +72,7 @@ async function localProfiles() {
 }
 
 async function readTools(route, server) {
-  const reply = await host.requestProfile(route, 'plugin.mcp-local.tools', { server }, 10000);
+  const reply = await host.requestProfile(route, 'plugin.desktop-mcp-bridge.tools', { server }, 10000);
   if (reply?.status !== 'ok' || !Array.isArray(reply.tools)) throw Error('tools');
   return reply.tools.filter(row => safeName(row.tool) && typeof row.description === 'string' &&
     /^[0-9a-f]{16}$/.test(row.schema_id) && row.parameters && typeof row.parameters === 'object');
@@ -123,7 +123,7 @@ async function collect(route, ticket) {
   const deadline = Date.now() + CALL_WAIT_MS;
   while (Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const result = await host.requestProfile(route, 'plugin.mcp-local.result', { ticket }, 10000);
+    const result = await host.requestProfile(route, 'plugin.desktop-mcp-bridge.result', { ticket }, 10000);
     if (result?.status !== 'running') return result;
   }
   return null;
@@ -205,11 +205,11 @@ function SettingsPage({ store }) {
   const [version, setVersion] = useState(0);
   useEffect(() => {
     readAgents(store.focusedOwner(), t('thisComputer')).then(setAgents, error => {
-      console.warn('mcp-local: agent list failed:', String(error?.message ?? error).slice(0, 200));
+      console.warn('desktop-mcp-bridge: agent list failed:', String(error?.message ?? error).slice(0, 200));
       setAgents([]);
     });
     readLocal().then(found => { store.local = found; setLocal(found); }, error => {
-      console.warn('mcp-local: local read failed:', String(error?.message ?? error).slice(0, 200));
+      console.warn('desktop-mcp-bridge: local read failed:', String(error?.message ?? error).slice(0, 200));
       setLocal({ error: true });
     });
     return store.watch(() => setVersion(count => count + 1));
@@ -303,7 +303,7 @@ function registerLocal(ctx) {
   ctx.register({ id: 'bar', area: COMPOSER_AREAS.top, render: Bar });
   ctx.registerSettingsPage({ id: 'settings', title: ctx.i18n.t('title'), icon: 'plug', render: () => element(SettingsPage, { store }) });
   ctx.register({ id: 'settings', area: PALETTE_AREA, data: {
-    id: 'mcp-local.settings', label: ctx.i18n.t('palette'), run: () => host.navigate(SETTINGS_HREF),
+    id: 'desktop-mcp-bridge.settings', label: ctx.i18n.t('palette'), run: () => host.navigate(SETTINGS_HREF),
   } });
   ctx.onDispose(() => {
     watchers.clear();
@@ -350,7 +350,7 @@ function registerLocal(ctx) {
     running.add(request.sessionId);
     try {
       // Sent once. Any doubt about what happened locally is reported as unknown, never retried.
-      const started = await host.requestProfile(grant.route, 'plugin.mcp-local.call', { server, tool, schema_id, arguments: args }, 10000);
+      const started = await host.requestProfile(grant.route, 'plugin.desktop-mcp-bridge.call', { server, tool, schema_id, arguments: args }, 10000);
       if (started?.status === 'refused' && typeof started.reason === 'string') return refused(started.reason);
       if (started?.status !== 'running' || typeof started.ticket !== 'string') return { status: 'unknown' };
       const result = await collect(grant.route, started.ticket);

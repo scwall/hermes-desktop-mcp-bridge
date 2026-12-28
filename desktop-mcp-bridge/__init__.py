@@ -16,7 +16,7 @@ NAME = re.compile(r'[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,95}')
 SCHEMA_ID = re.compile(r'[0-9a-f]{16}')
 STATES = ('connected', 'disabled', 'connecting', 'failed', 'lazy', 'configured')
 MAX_REPLY_CHARS = 64_000
-log = logging.getLogger('mcp-local')
+log = logging.getLogger('desktop-mcp-bridge')
 
 
 def _is_name(value):
@@ -55,7 +55,7 @@ class Jobs:
     every request of the window, so anything slow has to leave it."""
 
     def __init__(self):
-        self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='mcp-local')
+        self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='desktop-mcp-bridge')
         self._futures = {}
 
     def start(self, job):

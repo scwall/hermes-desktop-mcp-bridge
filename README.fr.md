@@ -21,6 +21,16 @@ Mes agents tournent sur un NAS. Mes serveurs MCP (mon navigateur avec Playwriter
 
 Les captures viennent du laboratoire de test (un serveur de test `notes` à deux outils) et sont en anglais. L'interface suit la langue de Hermes Desktop : anglais par défaut (« Local MCP »), français fourni (« MCP locaux »).
 
+## Ce qu'il peut faire, sans détour
+
+- Il exécute des outils MCP sur ton poste pour le compte d'un agent qui tourne sur une autre machine. Un outil coché est appelé sans confirmation à chaque appel, y compris les outils qui modifient quelque chose.
+- Le résultat de chaque appel (texte, 64 000 caractères au plus) est envoyé à cet agent et reste dans l'historique de la discussion ; il arrive donc aussi chez le fournisseur du modèle de cet agent.
+- Il n'ouvre aucun port et ne lance aucun service. Les demandes passent par la connexion que Hermes Desktop a déjà. Rien n'est servi tant qu'aucune fenêtre n'affiche cet agent.
+- Il range tes choix dans le stockage local de Hermes Desktop, sur ton poste uniquement. Il ne lit aucun identifiant, n'envoie aucune télémétrie et ne télécharge rien.
+- Rien n'est donné par défaut : un agent n'a aucun outil tant que tu n'en allumes pas un, et un outil ajouté plus tard à un serveur n'est pas donné automatiquement.
+
+Testé sous Linux, entre deux machines Linux, avec Hermes 1.1.2. Windows et macOS ne sont pas testés.
+
 ## Ce que voit l'agent
 
 Trois outils, dans le jeu `desktop_mcp` :
@@ -55,32 +65,32 @@ Un appel dont la réponse se perd est rendu `unknown` : il a peut-être eu lieu.
 
 ## Installation
 
-Le plugin est le dossier `mcp-local/` de ce dépôt : `__init__.py` pour l'agent et pour le poste, `desktop/plugin.js` pour la fenêtre. Les tests ne font pas partie du paquet installé.
+Le plugin est le dossier `desktop-mcp-bridge/` de ce dépôt : `__init__.py` pour l'agent et pour le poste, `desktop/plugin.js` pour la fenêtre. Les tests ne font pas partie du paquet installé.
 
 Sur la machine où tourne l'agent, dans chaque profil qui doit pouvoir demander :
 
 ```sh
-hermes -p <profil> plugins install scwall/hermes-mcp-local/mcp-local --enable
+hermes -p <profil> plugins install scwall/hermes-desktop-mcp-bridge/desktop-mcp-bridge --enable
 ```
 
 Sur le poste, dans le profil local dont tu veux partager les MCP :
 
 ```sh
-hermes plugins install scwall/hermes-mcp-local/mcp-local --enable
+hermes plugins install scwall/hermes-desktop-mcp-bridge/desktop-mcp-bridge --enable
 ```
 
 Puis, dans Hermes Desktop sur le poste, Ctrl+K ▸ « Reload desktop plugins » et activer « MCP locaux » dans les plugins. Si l'entrée n'apparaît pas, copier la moitié fenêtre à la main :
 
 ```sh
-mkdir -p ~/.hermes/desktop-plugins/mcp-local
-cp ~/.hermes/plugins/mcp-local/desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+mkdir -p ~/.hermes/desktop-plugins/desktop-mcp-bridge
+cp ~/.hermes/plugins/desktop-mcp-bridge/desktop/plugin.js ~/.hermes/desktop-plugins/desktop-mcp-bridge/plugin.js
 ```
 
 Les outils de l'agent n'apparaissent que dans une nouvelle discussion.
 
 ## Désinstallation
 
-`hermes -p <profil> plugins remove mcp-local` sur chaque machine, et suppression de `~/.hermes/desktop-plugins/mcp-local/` sur le poste. Les choix enregistrés restent dans le stockage local de Hermes Desktop (clé `hermes.plugin.mcp-local.grants`) ; Éteindre les interrupteurs avant de désinstaller les efface.
+`hermes -p <profil> plugins remove desktop-mcp-bridge` sur chaque machine, et suppression de `~/.hermes/desktop-plugins/desktop-mcp-bridge/` sur le poste. Les choix enregistrés restent dans le stockage local de Hermes Desktop (clé `hermes.plugin.desktop-mcp-bridge.grants`) ; Éteindre les interrupteurs avant de désinstaller les efface.
 
 ## Tests
 
