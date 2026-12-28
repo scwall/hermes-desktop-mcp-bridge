@@ -1,0 +1,7 @@
+name: mcp-local
+version: 0.6.0
+description: Let the conversation you are viewing use the MCP servers of the computer you chat from, on your say.
+provides_tools:
+  - desktop_mcp_inventory
+  - desktop_mcp_tools
+  - desktop_mcp_call
