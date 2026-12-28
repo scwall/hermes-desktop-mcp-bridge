@@ -17,8 +17,8 @@ mkdir -p home/.hermes/{plugins/mcp-local,desktop-plugins/mcp-local} tmp runtime
 node -e 'require(require.resolve("esbuild", {paths: [process.argv[1]]})).buildSync({
   entryPoints: [process.argv[2]], bundle: true, format: "esm", external: ["react", "@hermes/plugin-sdk"],
   outfile: "home/.hermes/desktop-plugins/mcp-local/plugin.js"})' "$root/apps/desktop" "$repo/tests/lab-entry.mjs"
-cp "$repo/plugin.yaml" home/.hermes/plugins/mcp-local/
-cp "$repo/__init__.py" home/.hermes/plugins/mcp-local/backend.py
+cp "$repo/mcp-local/plugin.yaml" home/.hermes/plugins/mcp-local/
+cp "$repo/mcp-local/__init__.py" home/.hermes/plugins/mcp-local/backend.py
 cp "$repo/tests/lab_backend.py" home/.hermes/plugins/mcp-local/__init__.py
 cp "$repo/tests/notes_server.py" home/
 cat > home/.hermes/config.yaml <<YAML

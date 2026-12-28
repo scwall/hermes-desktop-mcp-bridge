@@ -44,26 +44,28 @@ Un appel dont la réponse se perd est rendu `unknown` : il a peut-être eu lieu.
 
 ## Installation
 
-Cloner ce dépôt. Le paquet est unifié : `__init__.py` pour l'agent et pour le poste, `desktop/plugin.js` pour la fenêtre.
+Le plugin est le dossier `mcp-local/` de ce dépôt : `__init__.py` pour l'agent et pour le poste, `desktop/plugin.js` pour la fenêtre. Les tests ne font pas partie du paquet installé.
 
 Sur la machine où tourne l'agent, dans chaque profil qui doit pouvoir demander :
 
 ```sh
-mkdir -p ~/.hermes/profiles/<profil>/plugins/mcp-local
-cp {plugin.yaml,__init__.py} ~/.hermes/profiles/<profil>/plugins/mcp-local/
-hermes -p <profil> plugins enable mcp-local --no-allow-tool-override
+hermes -p <profil> plugins install scwall/hermes-mcp-local/mcp-local --enable
 ```
 
-Sur le poste, dans le profil local dont tu veux partager les MCP, puis pour la fenêtre :
+Sur le poste, dans le profil local dont tu veux partager les MCP :
 
 ```sh
-mkdir -p ~/.hermes/plugins/mcp-local ~/.hermes/desktop-plugins/mcp-local
-cp {plugin.yaml,__init__.py} ~/.hermes/plugins/mcp-local/
-hermes plugins enable mcp-local --no-allow-tool-override
-cp desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+hermes plugins install scwall/hermes-mcp-local/mcp-local --enable
 ```
 
-Puis Ctrl+K ▸ « Reload desktop plugins » et activer « MCP locaux » dans les plugins de Hermes Desktop. Les outils de l'agent n'apparaissent que dans une nouvelle discussion.
+Puis, dans Hermes Desktop sur le poste, Ctrl+K ▸ « Reload desktop plugins » et activer « MCP locaux » dans les plugins. Si l'entrée n'apparaît pas, copier la moitié fenêtre à la main :
+
+```sh
+mkdir -p ~/.hermes/desktop-plugins/mcp-local
+cp ~/.hermes/plugins/mcp-local/desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+```
+
+Les outils de l'agent n'apparaissent que dans une nouvelle discussion.
 
 ## Désinstallation
 

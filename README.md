@@ -44,26 +44,28 @@ A call whose answer is lost is reported as `unknown`: it may have run. It is nev
 
 ## Installation
 
-Clone this repository. The package is unified: `__init__.py` for the agent and for the computer, `desktop/plugin.js` for the window.
+The plugin is the `mcp-local/` folder of this repository: `__init__.py` for the agent and for the computer, `desktop/plugin.js` for the window. The tests are not part of the installed package.
 
 On the machine where the agent runs, in every profile that should be able to ask:
 
 ```sh
-mkdir -p ~/.hermes/profiles/<profile>/plugins/mcp-local
-cp {plugin.yaml,__init__.py} ~/.hermes/profiles/<profile>/plugins/mcp-local/
-hermes -p <profile> plugins enable mcp-local --no-allow-tool-override
+hermes -p <profile> plugins install scwall/hermes-mcp-local/mcp-local --enable
 ```
 
-On your computer, in the local profile whose MCP servers you share, then for the window:
+On your computer, in the local profile whose MCP servers you share:
 
 ```sh
-mkdir -p ~/.hermes/plugins/mcp-local ~/.hermes/desktop-plugins/mcp-local
-cp {plugin.yaml,__init__.py} ~/.hermes/plugins/mcp-local/
-hermes plugins enable mcp-local --no-allow-tool-override
-cp desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+hermes plugins install scwall/hermes-mcp-local/mcp-local --enable
 ```
 
-Then Ctrl+K ▸ “Reload desktop plugins” and enable “Local MCP” in the Hermes Desktop plugins. The agent's tools only appear in a new conversation.
+Then, in Hermes Desktop on your computer, Ctrl+K ▸ “Reload desktop plugins” and enable “Local MCP” in the plugins. If the entry does not show up, copy the window half by hand:
+
+```sh
+mkdir -p ~/.hermes/desktop-plugins/mcp-local
+cp ~/.hermes/plugins/mcp-local/desktop/plugin.js ~/.hermes/desktop-plugins/mcp-local/plugin.js
+```
+
+The agent's tools only appear in a new conversation.
 
 ## Uninstall
 

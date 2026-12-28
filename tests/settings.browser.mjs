@@ -11,7 +11,7 @@ test('tools are given to an agent in Settings, kept on the computer, and nothing
   const bundle = await build({
     stdin: { resolveDir: process.cwd(), contents: `
       import React from 'react'; import {createRoot} from 'react-dom/client';
-      import plugin from './desktop/plugin.js';
+      import plugin from './mcp-local/desktop/plugin.js';
       import {flushSync} from 'react-dom';
       window.handlers={};
       const mount=(tag,render)=>flushSync(()=>createRoot(document.querySelector(tag)).render(React.createElement(render)));
