@@ -1,14 +1,25 @@
-# MCP locaux — les MCP du poste pour tes agents distants
+<p align="center"><img src="docs/banner.jpg" alt="Hermès portant une clé d'un atelier vers un temple lointain"></p>
 
-[English](README.md)
+<h1 align="center"><img src="docs/logo.png" alt="" width="96"><br>MCP locaux</h1>
 
-L'interface suit la langue de Hermes Desktop : anglais par défaut (« Local MCP »), français fourni (« MCP locaux »).
+<p align="center"><b>Les serveurs MCP de ton poste, pour tes agents Hermes qui tournent ailleurs.</b><br>
+<a href="README.md">English</a></p>
 
-Un agent qui tourne sur une autre machine (par exemple un NAS) peut voir puis appeler les outils MCP installés sur le poste d'où tu lui parles. Tout passe par la fenêtre Hermes Desktop qui affiche la discussion : pas de port ouvert, pas de service permanent, pas de Kanban.
+Mes agents tournent sur un NAS. Mes serveurs MCP (mon navigateur avec Playwriter, mon IDE, mes outils de travail) sont sur le PC d'où je leur parle. Ce plugin permet à un agent distant de voir puis d'appeler ces outils MCP locaux, en passant par la fenêtre Hermes Desktop qui affiche la discussion. Aucun port ouvert, aucun service permanent, aucun tunnel.
 
-![La page de réglages MCP locaux](docs/settings.png)
+## Comment ça marche
 
-Une ligne par agent, un interrupteur par serveur MCP du poste (ici un serveur de test à deux outils ; capture en anglais).
+1. **Tu décides, sur ton poste.** Dans Paramètres ▸ Plugins ▸ MCP locaux, chaque agent distant a sa ligne et chaque serveur MCP local son interrupteur. L'interrupteur donne tous les outils du serveur ; « Détail » permet de n'en cocher qu'une partie.
+
+   ![La page de réglages : une ligne par agent, un interrupteur par serveur, des outils cochés un par un](docs/settings.png)
+
+2. **L'agent demande.** Il a trois outils : un pour voir ce que tu lui as donné, un pour lire le schéma d'un outil, un pour l'appeler.
+3. **Ta fenêtre répond.** La demande passe par la connexion que Hermes Desktop a déjà avec l'agent. La fenêtre vérifie ton choix, exécute l'outil sur ton poste et renvoie le résultat. Tout ce que tu n'as pas coché est refusé.
+4. **Tu gardes la main.** Une barre au-dessus de la zone de saisie rappelle ce que l'agent affiché peut appeler, avec « Régler » et « Révoquer ».
+
+   ![La barre au-dessus de la zone de saisie](docs/composer-bar.png)
+
+Les captures viennent du laboratoire de test (un serveur de test `notes` à deux outils) et sont en anglais. L'interface suit la langue de Hermes Desktop : anglais par défaut (« Local MCP »), français fourni (« MCP locaux »).
 
 ## Ce que voit l'agent
 

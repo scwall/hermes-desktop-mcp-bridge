@@ -1,14 +1,25 @@
-# Local MCP — your computer's MCP servers for your remote agents
+<p align="center"><img src="docs/banner.jpg" alt="Hermes carrying a key from a workshop to a distant temple"></p>
 
-[Français](README.fr.md)
+<h1 align="center"><img src="docs/logo.png" alt="" width="96"><br>Local MCP</h1>
 
-An agent that runs on another machine (a NAS, a server) can list and call the MCP tools installed on the computer you chat from. Everything goes through the Hermes Desktop window that shows the conversation: no open port, no permanent service, no Kanban.
+<p align="center"><b>Your computer's MCP servers, for your Hermes agents that run somewhere else.</b><br>
+<a href="README.fr.md">Français</a></p>
 
-The interface follows the language of Hermes Desktop. English is the reference; French is included.
+My agents live on a NAS. My MCP servers (my browser through Playwriter, my IDE, my work tools) live on the PC I chat from. This plugin lets a remote agent list and call those local MCP tools, through the Hermes Desktop window that shows the conversation. No open port, no daemon, no tunnel.
 
-![The Local MCP settings page](docs/settings.png)
+## How it works
 
-One row per agent, one switch per MCP server of your computer (here a test server with two tools).
+1. **You decide, on your computer.** In Settings ▸ Plugins ▸ Local MCP, each remote agent has a row and each local MCP server a switch. The switch gives every tool of the server; “Details” lets you tick only some.
+
+   ![The Local MCP settings page: one row per agent, one switch per server, tools ticked one by one](docs/settings.png)
+
+2. **The agent asks.** It has three tools: one to see what you gave it, one to read a tool's schema, one to call it.
+3. **Your window answers.** The request travels over the connection Hermes Desktop already has with the agent. The window checks your choice, runs the tool on your computer and sends the result back. Anything you did not tick is refused.
+4. **You stay in control.** A bar above the composer shows what the agent on screen may call, with “Settings” and “Revoke”.
+
+   ![The bar above the composer: Local MCP: notes (1 tool), Settings, Revoke](docs/composer-bar.png)
+
+The screenshots come from the test laboratory (a test server named `notes` with two tools). The interface follows the language of Hermes Desktop: English is the reference, French is included.
 
 ## What the agent sees
 
