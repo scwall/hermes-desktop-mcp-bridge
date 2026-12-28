@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');
   // A new chat of the same agent, shown in the window; the agent tools are then asked for that chat.
   const newChat=async previous=>{
     await page.keyboard.press('Control+n');await page.waitForTimeout(800);
-    await page.getByRole('textbox').first().click({timeout:6000});
+    await page.getByRole('textbox',{name:/goal|message|ask/i}).or(page.getByPlaceholder(/goal|message|ask/i)).last().click({timeout:6000});  // the composer, not the sidebar search
     await page.keyboard.type('Test local de session sans fournisseur');await page.keyboard.press('Enter');
     await page.waitForFunction(previous=>{const now=window.__mcpLocalLab?.state.focusedSessionId.get();return now&&now!==previous},previous,{timeout:8000});
     const session=await page.evaluate(()=>window.__mcpLocalLab.state.focusedSessionId.get());
